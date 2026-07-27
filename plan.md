@@ -898,7 +898,7 @@ composer install --no-dev --optimize-autoloader
 Composer reads `composer.json` and `composer.lock` from the current directory and writes `vendor/` right alongside them — which is exactly where the autoloader in `public/api/chat.php` expects it.
 
 ### Step 6.4: Update the application code on the server
-Now that the unmodified files are on the server, apply the server-specific path change described in Step 6.2. Make these edits **on the server** (over SSH, with `nano`/`vim`, or by editing the remote files in your editor) — never in your local repository.
+Upload the `private/` directory where decided in Step 6.2. Now that the unmodified files are on the server, apply the server-specific path change described in Step 6.2. Make these edits **on the server** (over SSH, with `nano`/`vim`, or by editing the remote files in your editor) — never in your local repository.
 
 In `/home/username/domain3/chat-service-2/public/api/chat.php`, change:
 
