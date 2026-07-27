@@ -1,8 +1,8 @@
 # Development Plan: PHP Dialogflow CX (Vertex AI) Chat Service
 
-This plan was created via Gemini for creating the link between the frontend webpage on a shared web server and Vertex AI. I will modify with notes where needed for those wishing to follow along.
-
 This document outlines the plan for developing and testing a frontend website that interacts with a PHP backend to communicate with a Google Cloud Dialogflow CX (Vertex AI) agent. The architecture is designed to support multiple concurrent user sessions on a shared PHP server.
+
+Sections 1 and 6 are made to be human-readable. The other sections are largely made for agents.
 
 ## Table of Contents
 
@@ -819,7 +819,7 @@ Checks that `private/` is not reachable through the web server (since it sits ou
 *   `GET /private/config.php` → not HTTP 200 (expect 404)
 *   `GET /private/gcp-key.json` → not HTTP 200 (expect 404)
 
-### Phase 5.7 — Shared Server Deployment & Testing *(manual)*
+### Phase 5.7 — Shared Server Deployment & Testing *(manual - deplyment details in Stage 6)*
 *   Deploy the code to the shared hosting environment (via FTP, SSH, or Git).
 *   **Crucial Security Check:** Attempt to access the `gcp-key.json` file directly via the web browser (e.g., `https://yourdomain.com/private/gcp-key.json`). Ensure it returns a 403 Forbidden or 404 Not Found error. If it is accessible, move it outside the `public_html` directory or secure it with `.htaccess`.
 *   Test the live URL to ensure the PHP environment has the necessary extensions (like cURL, JSON, and gRPC/Protobuf if required by the Google Cloud SDK) and can successfully reach the outside internet to contact GCP.
@@ -846,7 +846,7 @@ The output must show PHP 8.1 or higher. If it shows an older version, check whet
 ### Step 6.2: Decide where `private/` lives on the server
 Your server uses the layout `/home/username/domainN/` as the web root for each domain. This means your home directory — `/home/username/` — sits **above every domain's web root** and cannot be reached by any browser on any domain. This is the ideal place for credentials: no `.htaccess` fallback needed, no risk of misconfiguration exposing a key file.
 
-The full directory layout for a chat service on domain3 looks like this:
+The full directory layout for a chat service on domain3 will look like this:
 
 ```text
 /home/username/
@@ -871,7 +871,7 @@ The full directory layout for a chat service on domain3 looks like this:
 ```
 
 **A code change will be required — but make it on the server, not locally.**
-By default, `Config.php` looks for `private/` relative to the project root. Since credentials now live outside the project tree, the app must be told the explicit path to `config.php` when constructing `Config` in two files (`public/api/chat.php` and `tools/chat_cli.php`). This is a server-specific path, so **do not** edit these files in your local repository — that would bake a machine-specific path into your clean, committed code. Instead, upload the unmodified files first (Step 6.3) and apply this edit directly on the server afterward (Step 6.4).
+This will be done below. Keep it in mind for now. By default, `Config.php` looks for `private/` relative to the project root. Since credentials now live outside the project tree, the app must be told the explicit path to `config.php` when constructing `Config` in two files (`public/api/chat.php` and `tools/chat_cli.php`). This is a server-specific path, so **do not** edit these files in your local repository — that would bake a machine-specific path into your clean, committed code. Instead, upload the unmodified files first (Step 6.3) and apply this edit directly on the server afterward (Step 6.4).
 
 > **Adding a second chat service later** follows the same pattern: create `/home/username/private/chat-service-3/`, deploy the unmodified project code to `/home/username/domain3/chat-service-3/` (or another domain subfolder), then edit the two path references in *that server copy* of `chat.php` and `chat_cli.php` to point at the new private directory.
 
@@ -898,7 +898,7 @@ composer install --no-dev --optimize-autoloader
 Composer reads `composer.json` and `composer.lock` from the current directory and writes `vendor/` right alongside them — which is exactly where the autoloader in `public/api/chat.php` expects it.
 
 ### Step 6.4: Update the application code on the server
-Now that the unmodified files are on the server, apply the server-specific path change described in Step 6.2. Make these edits **on the server** (over SSH, with `nano`/`vim`, or by editing the remote files in your editor) — never in your local repository.
+Upload the `private/` directory where decided in Step 6.2. Now that the unmodified files are on the server, apply the server-specific path change described in Step 6.2. Make these edits **on the server** (over SSH, with `nano`/`vim`, or by editing the remote files in your editor) — never in your local repository.
 
 In `/home/username/domain3/chat-service-2/public/api/chat.php`, change:
 
